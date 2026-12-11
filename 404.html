@@ -12,8 +12,11 @@
   (() => {
     'use strict';
 
-    // الوجهة التي تم التحقق من أنها تعمل.
-    const TARGET_ORIGIN = 'https://m5rislamic-api.m5rislamic-api.workers.dev';
+    const TARGET_ORIGINS = [
+      'https://m5rislamic-api-github-io.ma7moudkhalidrady-workersdev.workers.dev',
+      'https://m5rislamic-api-github-io.m5rislamic-api-50b.workers.dev',
+      'https://m5rislamic-api.m5rislamic-api.workers.dev'
+    ];
     // اسم المستودع الذي يجب تجاهله عندما يظهر كبادئة للمسار.
     const REPOSITORY_PREFIX = '/m5rislamicapi-redir';
 
@@ -34,7 +37,17 @@
     if (/^\/index\.html\/?$/i.test(path)) path = '/';
     if (!path.startsWith('/')) path = '/' + path;
 
-    const target = new URL(TARGET_ORIGIN);
+    let selectedIndex;
+    const randomValues = new Uint32Array(1);
+
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(randomValues);
+      selectedIndex = randomValues[0] % TARGET_ORIGINS.length;
+    } else {
+      selectedIndex = Math.floor(Math.random() * TARGET_ORIGINS.length);
+    }
+
+    const target = new URL(TARGET_ORIGINS[selectedIndex]);
     target.pathname = path;
     target.search = window.location.search;
     target.hash = window.location.hash;

@@ -19,8 +19,6 @@
     ];
 
     const REPOSITORY_PREFIX = '/m5rislamicapi-redir';
-    const SESSION_KEY = 'm5rislamic-api-worker-index';
-
     let path = window.location.pathname || '/';
     const prefix = REPOSITORY_PREFIX.toLowerCase();
     const currentPath = path.toLowerCase();
@@ -35,23 +33,12 @@
     if (!path.startsWith('/')) path = '/' + path;
 
     let selectedIndex;
+    const randomValues = new Uint32Array(1);
 
-    try {
-      const storedIndex = sessionStorage.getItem(SESSION_KEY);
-      const savedIndex = storedIndex === null ? NaN : Number(storedIndex);
-      if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < TARGET_ORIGINS.length) {
-        selectedIndex = savedIndex;
-      } else {
-        const randomValues = new Uint32Array(1);
-        if (window.crypto && window.crypto.getRandomValues) {
-          window.crypto.getRandomValues(randomValues);
-          selectedIndex = randomValues[0] % TARGET_ORIGINS.length;
-        } else {
-          selectedIndex = Math.floor(Math.random() * TARGET_ORIGINS.length);
-        }
-        sessionStorage.setItem(SESSION_KEY, String(selectedIndex));
-      }
-    } catch (_) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(randomValues);
+      selectedIndex = randomValues[0] % TARGET_ORIGINS.length;
+    } else {
       selectedIndex = Math.floor(Math.random() * TARGET_ORIGINS.length);
     }
 
