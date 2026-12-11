@@ -12,29 +12,49 @@
   (() => {
     'use strict';
 
-    // الوجهة التي تم التحقق من أنها تعمل.
-    const TARGET_ORIGIN = 'https://m5rislamic-api.m5rislamic-api.workers.dev';
-    // اسم المستودع الذي يجب تجاهله عندما يظهر كبادئة للمسار.
+    const TARGET_ORIGINS = [
+      'https://m5rislamic-api-github-io.ma7moudkhalidrady-workersdev.workers.dev',
+      'https://m5rislamic-api-github-io.m5rislamic-api-50b.workers.dev',
+      'https://m5rislamic-api.m5rislamic-api.workers.dev'
+    ];
+
     const REPOSITORY_PREFIX = '/m5rislamicapi-redir';
+    const SESSION_KEY = 'm5rislamic-api-worker-index';
 
     let path = window.location.pathname || '/';
     const prefix = REPOSITORY_PREFIX.toLowerCase();
     const currentPath = path.toLowerCase();
 
-    // /m5rislamicapi-redir/            -> /
-    // /m5rislamicapi-redir/ebtihalat/  -> /ebtihalat/
-    // /ebtihalat/                      -> /ebtihalat/
     if (currentPath === prefix || currentPath === prefix + '/') {
       path = '/';
     } else if (currentPath.startsWith(prefix + '/')) {
       path = path.slice(REPOSITORY_PREFIX.length) || '/';
     }
 
-    // index.html هو المسار الأساسي.
     if (/^\/index\.html\/?$/i.test(path)) path = '/';
     if (!path.startsWith('/')) path = '/' + path;
 
-    const target = new URL(TARGET_ORIGIN);
+    let selectedIndex;
+
+    try {
+      const savedIndex = Number(sessionStorage.getItem(SESSION_KEY));
+      if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < TARGET_ORIGINS.length) {
+        selectedIndex = savedIndex;
+      } else {
+        const randomValues = new Uint32Array(1);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(randomValues);
+          selectedIndex = randomValues[0] % TARGET_ORIGINS.length;
+        } else {
+          selectedIndex = Math.floor(Math.random() * TARGET_ORIGINS.length);
+        }
+        sessionStorage.setItem(SESSION_KEY, String(selectedIndex));
+      }
+    } catch (_) {
+      selectedIndex = Math.floor(Math.random() * TARGET_ORIGINS.length);
+    }
+
+    const target = new URL(TARGET_ORIGINS[selectedIndex]);
     target.pathname = path;
     target.search = window.location.search;
     target.hash = window.location.hash;
