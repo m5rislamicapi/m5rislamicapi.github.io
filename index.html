@@ -37,7 +37,8 @@
     let selectedIndex;
 
     try {
-      const savedIndex = Number(sessionStorage.getItem(SESSION_KEY));
+      const storedIndex = sessionStorage.getItem(SESSION_KEY);
+      const savedIndex = storedIndex === null ? NaN : Number(storedIndex);
       if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < TARGET_ORIGINS.length) {
         selectedIndex = savedIndex;
       } else {
